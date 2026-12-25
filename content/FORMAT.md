@@ -34,6 +34,8 @@
 
 - title：這一頁的標題，會出現在目錄。
 - lines：課文，每一項是一行。speaker（說話者，不是對話就不用寫）、hi（天城體）、roman（羅馬拼音）、zh（中文翻譯）。
+- audio：整篇課文的錄音路徑，例如 assets/audio/l01-dialogue.mp3，沒有就不要寫。頁面最上方會出現播放器。
+- source：教材出處，用了別人的開放授權教材才寫。text（說明）、url（原始網頁）、license_url（授權條款），兩個網址都要 https:// 開頭。
 - words：詞彙，每一項是一個詞。
   - id：例如 L05-w1
   - hi、roman、zh：天城體、拼音、中文
@@ -41,6 +43,8 @@
   - gender：名詞要填「陽」或「陰」，其他詞性不用寫
   - ex_hi、ex_zh：例句和例句中文，可以都不寫，但不能只寫一個
   - audio：音檔路徑，例如 assets/audio/l05-w1.mp3，沒有錄音就不要寫這一欄
+
+roman 在草稿和測試課可以先留空，check.html 會列為「尚未填寫」；正式課一定要填。
 
 lines 和 words 可以只有其中一種。詞彙很多時，建議另外開一頁。
 

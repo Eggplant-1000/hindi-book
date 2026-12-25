@@ -43,8 +43,24 @@
     }
   }
 
+  // 整篇課文的錄音：用瀏覽器內建的播放器。讀不到檔案時收起來
+  function audioPlayer(p) {
+    if (!p.audio) return null;
+    const audio = el("audio", { controls: true, preload: "metadata", src: p.audio, "aria-label": "課文錄音：" + (p.title || "") });
+    const box = el("div", { class: "listen" }, el("p", {}, "🎧 聽整篇對話"), audio);
+    audio.addEventListener("error", () => (box.hidden = true)); // 錯誤訊息由 ui.js 記到除錯面板
+    return box;
+  }
+
+  // 教材出處和授權
+  function renderSource(s) {
+    if (!s) return null;
+    const link = (url, text) => /^https:\/\//.test(url || "") && el("a", { href: url, target: "_blank", rel: "noopener" }, text);
+    return el("p", { class: "source" }, mixed(s.text), " ", link(s.url, "原始網頁"), " ", link(s.license_url, "授權條款"));
+  }
+
   function renderLine(x) {
-    return el("div", { class: "line" }, x.speaker && el("span", { class: "speaker" }, x.speaker), el("div", {}, hi("p", "sentence", x.hi), el("p", { class: "roman" }, x.roman || ""), el("p", { class: "zh" }, mixed(x.zh))));
+    return el("div", { class: "line" }, x.speaker && el("span", { class: "speaker" }, mixed(x.speaker)), el("div", {}, hi("p", "sentence", x.hi), el("p", { class: "roman" }, x.roman || ""), el("p", { class: "zh" }, mixed(x.zh))));
   }
 
   function renderWord(w) {
@@ -59,7 +75,7 @@
   }
 
   const renderers = {
-    text: (p) => [...(p.lines || []).map(renderLine), p.lines && p.words && p.words.length && el("h3", {}, "詞彙"), p.words && p.words.length && el("ul", { class: "words" }, p.words.map(renderWord))],
+    text: (p) => [audioPlayer(p), ...(p.lines || []).map(renderLine), p.lines && p.words && p.words.length && el("h3", {}, "詞彙"), p.words && p.words.length && el("ul", { class: "words" }, p.words.map(renderWord)), renderSource(p.source)],
     grammar: (p) =>
       (p.notes || []).map((n) =>
         el("div", { class: "note" }, el("p", {}, mixed(n.zh)), (n.examples || []).map((x) => el("div", { class: "example" }, hi("p", "", x.hi), el("p", { class: "roman" }, x.roman || ""), el("p", { class: "zh" }, mixed(x.zh)))))
@@ -271,6 +287,7 @@
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return; // Alt+← 是瀏覽器的上一頁
       if ($("toc").open) return;
+      if (e.target instanceof HTMLMediaElement) return; // 焦點在播放器上時，左右鍵是快轉和倒轉
       e.preventDefault();
       turn(e.key === "ArrowRight" ? 1 : -1, true); // 焦點跟著過去，↑↓ 才能捲動新的一頁
     });

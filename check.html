@@ -80,6 +80,7 @@ code{background:#f1ece0;border-radius:4px;padding:0 5px}details{margin-top:4px}s
     function field(obj, key, where, kind, optional) {
       const at = where + " 的 " + key;
       const v = obj[key];
+      if (blank(v) && kind === "roman" && !published && lesson.status) return r.holes.push(at + "：（拼音還沒填）"); // 草稿可以先不填拼音，正式課不行
       if (blank(v)) return optional ? undefined : err(at, "是空的");
       if (typeof v !== "string") return err(at, "應該是用引號包起來的文字");
       if (v !== v.normalize("NFC")) err(at, "文字不是 Unicode NFC（看起來一樣，但電腦會當成不同的字）。請 Claude Code 統一成 NFC");
@@ -109,6 +110,11 @@ code{background:#f1ece0;border-radius:4px;padding:0 5px}details{margin-top:4px}s
         const lines = list(p, "lines", at);
         const words = list(p, "words", at);
         if (!lines.length && !words.length) err(at, "lines 和 words 都是空的");
+        await audio(p, at);
+        if (p.source) {
+          field(p.source, "text", at + " 的 source", "zh");
+          for (const key of ["url", "license_url"]) if (!/^https:\/\//.test(p.source[key] || "")) err(at + " 的 source 的 " + key, "要是 https:// 開頭的網址");
+        }
         lines.forEach((x, i) => {
           const w = at + " 課文第 " + (i + 1) + " 行";
           field(x, "speaker", w, "zh", true);

@@ -2,6 +2,18 @@
   "title": "印地語電子書",
   "lessons": [
     {
+      "id": "L01",
+      "title": "第 1 課：在茶攤",
+      "file": "lessons/lesson-01.json",
+      "status": "draft"
+    },
+    {
+      "id": "L02",
+      "title": "第 2 課：搭火車去齋浦爾",
+      "file": "lessons/lesson-02.json",
+      "status": "draft"
+    },
+    {
       "id": "L05",
       "title": "第 5 課：〔課名，老師提供〕",
       "file": "lessons/lesson-05.json",

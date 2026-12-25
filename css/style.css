@@ -162,6 +162,12 @@ p, h1, h2, h3, ul, ol { margin: 0; padding: 0; }
 .speaker { flex: none; align-self: flex-start; min-width: 2em; margin-top: 0.3em; text-align: center; border-radius: 6px; padding: 0 0.4em; background: var(--deep); color: #fff; font-size: 0.85em; }
 .sentence { font-size: 1.3em; }
 
+.listen { margin-bottom: 1.2em; padding: 0.6em 0.8em; background: var(--tint); border-radius: 10px; }
+.listen p { font-size: 0.9em; color: var(--deep); margin-bottom: 0.3em; }
+.listen audio { display: block; width: 100%; height: 44px; }
+.source { margin-top: 1.6em; padding-top: 0.7em; border-top: 1px solid var(--line); font-size: 0.8em; color: var(--soft); }
+.source a { color: var(--deep); }
+
 .words { list-style: none; }
 .word { padding: 0.7em 0; border-top: 1px solid var(--line); }
 .word-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.7em; }

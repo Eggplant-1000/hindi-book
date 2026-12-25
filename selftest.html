@@ -201,13 +201,22 @@ window.SelfTest = (function () {
     d = driver(f.win);
     await d.rest();
     const total = d.pages().length;
-    check("草稿預覽多出第 5 課草稿", total === 23 && d.doc.querySelector(".head .badge") !== null, "頁數：" + total);
+    check("草稿預覽多出草稿課", total > 18 && d.doc.querySelector(".head .badge") !== null, "頁數：" + total);
     d.click("btn-next");
     d.click("btn-next");
     d.click("btn-next");
     await d.rest();
-    check("全書奇數頁時，最後一組是「最後一頁＋空白頁」", d.shown() === total + ",空白", "看到：" + d.shown());
+    check("最後一組對齊（奇數頁時補空白頁）", d.shown() === (total % 2 ? total + ",空白" : total - 1 + "," + total), "看到：" + d.shown());
     check("翻頁後網址還有 ?preview=1", f.win.location.search.includes("preview=1"), f.win.location.href);
+
+    f = await env.open(url() + "&preview=1#L01", 390, 844);
+    d = driver(f.win);
+    await d.rest();
+    const player = d.visible()[0].querySelector(".listen audio");
+    for (let i = 0; i < 40 && player && player.readyState < 1; i++) await sleep(100);
+    check("第 1 課的錄音讀得到", !!player && player.duration > 30 && !player.parentElement.hidden, player ? "長度 " + player.duration : "沒有播放器");
+    const dialog = f.win.document.querySelector('[data-lesson="L01"]');
+    check("第 1 課有真正的課文", dialog.querySelectorAll('.sentence[lang="hi"]').length > 5, "句數不對");
 
     f = await env.open("check.html", 900, 700);
     const sum = f.win.document.getElementById("sum").textContent;
