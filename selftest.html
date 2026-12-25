@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>電子書自我測試</title>
+<style>
+body{margin:0 auto;max-width:1100px;padding:20px 16px 60px;font:16px/1.65 "PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:#14262c;background:#fffdf7}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:22px 0 4px}
+#sum{font-size:20px;font-weight:700;padding:12px 16px;border-radius:10px;border:2px solid;margin:16px 0}
+#sum.ok{color:#1f7a45;background:#e4f4ea}#sum.bad{color:#b3341a;background:#fdeae5}#sum.wait{color:#4a5d63}
+#stage{height:420px;border:1px solid #d9d2c0;border-radius:10px;background:#e8e2d2;overflow:hidden;position:relative}
+#stage iframe{border:0;transform-origin:0 0;position:absolute;top:0;left:0;background:#fff}
+ul{margin:0;padding:0;list-style:none}li{padding:4px 8px;border-bottom:1px solid #eee5d2;overflow-wrap:anywhere}
+li.pass::before{content:"✓ ";color:#1f7a45;font-weight:700}li.fail{color:#b3341a;font-weight:700}li.fail::before{content:"✗ "}
+</style>
+</head>
+<body>
+<h1>電子書自我測試</h1>
+<p>這一頁在各種螢幕大小的小視窗裡打開電子書，自動翻頁、跳目錄、改字級、作答，再告訴你哪裡不對。它需要三課測試課（T1、T2、T3）。測試中請不要切換分頁。</p>
+<p>它用的是<b>你現在這個瀏覽器</b>。小視窗的大小像 iPhone，但不是真的 iPhone Safari，手機手感仍要用真機確認。</p>
+<div id="sum" class="wait" role="status">準備中…</div>
+<div id="stage" aria-hidden="true"></div>
+<div id="out"></div>
+
+<script>
+/* 只給開發的人用，讀者用不到。上線前刪掉測試課時，這一頁也一起刪掉。 */
+window.SelfTest = (function () {
+  "use strict";
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const DEVICES = [
+    ["桌機 1440×900", 1440, 900, 2],
+    ["筆電縮放 150% 1280×580", 1280, 580, 2],
+    ["iPad 橫放 1180×820", 1180, 820, 2],
+    ["iPad 直放 820×1180", 820, 1180, 1],
+    ["iPhone 直放 390×844", 390, 844, 1],
+    ["小 iPhone 直放 320×568", 320, 568, 1],
+    ["iPhone 橫放 844×390", 844, 390, 1],
+    ["大 iPhone 橫放 932×430", 932, 430, 1]
+  ];
+
+  const env = {
+    async open(url, w, h) {
+      const f = document.createElement("iframe");
+      const stage = document.getElementById("stage");
+      stage.replaceChildren(f);
+      env.size(f, w, h);
+      f.src = url;
+      await new Promise((r) => (f.onload = r));
+      await f.contentWindow.HB.ready;
+      return { win: f.contentWindow, resize: (a, b) => env.size(f, a, b) };
+    },
+    size(f, w, h) {
+      const stage = document.getElementById("stage");
+      const k = Math.min(1, stage.clientWidth / w, stage.clientHeight / h);
+      f.style.cssText = "width:" + w + "px;height:" + h + "px;transform:scale(" + k + ")";
+    }
+  };
+
+  /* 操作和觀察電子書的小工具 */
+  function driver(win) {
+    const doc = win.document;
+    const $ = (id) => doc.getElementById(id);
+    const book = $("book");
+    const pages = () => [...book.querySelectorAll(".page:not(.filler)")];
+    const visible = () => {
+      const b = book.getBoundingClientRect();
+      return [...book.children].filter((p) => {
+        const r = p.getBoundingClientRect();
+        return r.width > 0 && r.left >= b.left - 2 && r.right <= b.right + 2;
+      });
+    };
+    return {
+      win, doc, $, book, pages, visible,
+      // 畫面上完整看得到的頁碼，例如 "15,16"；"空白" 是補的空白頁
+      shown: () => visible().map((p) => (p.classList.contains("filler") ? "空白" : p.querySelector(".foot").textContent)).join(","),
+      // 等捲動停下來，再多等一下讓程式記錄位置
+      async rest() {
+        let last = NaN;
+        let still = 0;
+        for (let i = 0; i < 80 && still < 6; i++) {
+          await sleep(50);
+          still = book.scrollLeft === last ? still + 1 : 0;
+          last = book.scrollLeft;
+        }
+      },
+      click: (id) => $(id).click(),
+      key: (key) => doc.body.dispatchEvent(new win.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })),
+      toc: (title) => {
+        $("btn-toc").click();
+        [...doc.querySelectorAll("#toc .toc-lesson")].find((b) => b.textContent.includes(title)).click();
+      }
+    };
+  }
+
+  async function testDevice(name, w, h, per, check) {
+    const frame = await env.open("index.html?nocache=" + Date.now() + "#T1", w, h);
+    const d = driver(frame.win);
+    const jsErrors = [];
+    frame.win.addEventListener("error", (e) => jsErrors.push(e.message));
+    await d.rest();
+    const total = d.pages().length;
+
+    check("一次顯示 " + per + " 頁", d.shown() === (per === 2 ? "1,2" : "1"), "看到：" + d.shown());
+    check("全書 18 頁、頁碼連續", total === 18 && d.pages().every((p, i) => p.querySelector(".foot").textContent === String(i + 1)), "頁數：" + total);
+    check("整個網頁不會比畫面大", d.doc.documentElement.scrollWidth <= w + 1 && d.doc.documentElement.scrollHeight <= h + 1, d.doc.documentElement.scrollWidth + "×" + d.doc.documentElement.scrollHeight);
+
+    const small = [...d.doc.querySelectorAll("#bar button, #pager button, .option")].filter((b) => b.getBoundingClientRect().height < 43.5);
+    check("按鈕至少 44px 高", !small.length, small.length + " 個太小");
+
+    // 翻頁
+    d.click("btn-next");
+    await d.rest();
+    check("按「下一頁」翻一次", d.shown() === (per === 2 ? "3,4" : "2"), "看到：" + d.shown());
+    d.click("btn-prev");
+    await d.rest();
+    check("按「上一頁」回來", d.shown() === (per === 2 ? "1,2" : "1"), "看到：" + d.shown());
+    const before = frame.win.history.length;
+    for (let i = 0; i < 5; i++) d.key("ArrowRight");
+    await d.rest();
+    check("連按 5 次 → 鍵，翻 5 次", d.shown() === (per === 2 ? "11,12" : "6"), "看到：" + d.shown());
+    check("翻頁不新增瀏覽紀錄", frame.win.history.length === before, before + " → " + frame.win.history.length);
+
+    // 滑到一半放手：要停在頁的邊界
+    d.book.scrollTo({ left: d.book.scrollLeft + d.book.clientWidth * 0.6 });
+    await d.rest();
+    check("滑到一半會停在整頁的位置", d.visible().length === per, "看到：" + d.shown());
+
+    // 目錄、返回
+    d.toc("測試課 2");
+    await d.rest();
+    check("從目錄跳到測試課 2（第 8 頁）", d.shown().split(",").includes("8"), "看到：" + d.shown());
+    check("跳課後網址是 #T2", frame.win.location.hash === "#T2", frame.win.location.hash);
+    if (per === 2) check("測試課 2 從右頁開始", d.shown() === "7,8", "看到：" + d.shown());
+    d.toc("測試課 3");
+    await d.rest();
+    frame.win.history.back();
+    await sleep(300);
+    await d.rest();
+    check("跳到測試課 3 後按返回，回到測試課 2", d.shown().split(",").includes("8"), "看到：" + d.shown());
+
+    // 轉向、改大小
+    frame.resize(h, w);
+    await sleep(300);
+    await d.rest();
+    check("轉向後還在第 8 頁", d.shown().split(",").includes("8"), "看到：" + d.shown());
+    frame.resize(w, h);
+    await sleep(300);
+    await d.rest();
+    check("轉回來還在第 8 頁", d.shown().split(",").includes("8"), "看到：" + d.shown());
+
+    // 字放到最大
+    for (let i = 0; i < 6; i++) d.click("btn-bigger");
+    await d.rest();
+    check("字放到最大還在第 8 頁", d.shown().split(",").includes("8"), "看到：" + d.shown());
+    const longBody = d.pages()[7].querySelector(".body");
+    longBody.scrollTop = 1e6;
+    const lastLine = [...longBody.querySelectorAll("p")].pop().getBoundingClientRect();
+    check("長段落在頁內可以捲到最後一句", longBody.scrollHeight > longBody.clientHeight && lastLine.bottom <= longBody.getBoundingClientRect().bottom + 1, "內容高 " + longBody.scrollHeight + "，框高 " + longBody.clientHeight);
+    const wide = d.pages().filter((p) => { const b = p.querySelector(".body"); return b.scrollWidth > b.clientWidth + 1; });
+    check("字最大時沒有內容超出頁寬", !wide.length, "第 " + wide.map((p) => p.querySelector(".foot").textContent).join("、") + " 頁超出");
+    for (let i = 0; i < 6; i++) d.click("btn-smaller");
+    d.click("btn-bigger");
+
+    // 測驗
+    d.toc("測試課 3");
+    await d.rest();
+    const q = d.doc.querySelector('[data-id="T3-q1"]');
+    if (d.doc.querySelector(".redo:not([hidden])")) d.doc.querySelectorAll(".redo:not([hidden])").forEach((b) => b.click());
+    const options = q.querySelectorAll(".option");
+    options[0].click();
+    check("答錯顯示 ✗ 再想想和解說", options[0].textContent.includes("✗ 再想想") && q.querySelector(".feedback").textContent.includes("解說"), q.textContent);
+    options[2].click();
+    check("答對顯示 ✓ 答對了", options[2].textContent.includes("✓ 答對了"), q.textContent);
+    check("沒有 JavaScript 錯誤", !jsErrors.length, jsErrors.join("；"));
+  }
+
+  async function testMemory(check) {
+    const url = () => "index.html?nocache=" + Date.now();
+    let f = await env.open(url() + "#T3", 1180, 820);
+    let d = driver(f.win);
+    await d.rest();
+    check("網址 #T3 打開第 16 頁那一組", d.shown() === "15,16", "看到：" + d.shown());
+    d.click("btn-next");
+    d.click("btn-bigger");
+    await d.rest();
+    f = await env.open(url(), 390, 844);
+    d = driver(f.win);
+    await d.rest();
+    check("重新打開（換成手機大小）回到讀到的第 17 頁", d.shown() === "17", "看到：" + d.shown());
+    check("字級也記得", f.win.document.documentElement.style.getPropertyValue("--fs") === "1.2", f.win.document.documentElement.style.getPropertyValue("--fs"));
+
+    f = await env.open(url() + "#T1-2", 390, 844);
+    d = driver(f.win);
+    await d.rest();
+    await sleep(500);
+    check("音檔存在，出現播放發音按鈕", !!d.pages()[1].querySelector(".play:not([hidden])"), "按鈕沒有出現");
+
+    f = await env.open(url() + "&preview=1#T3", 1180, 820);
+    d = driver(f.win);
+    await d.rest();
+    const total = d.pages().length;
+    check("草稿預覽多出第 5 課草稿", total === 23 && d.doc.querySelector(".head .badge") !== null, "頁數：" + total);
+    d.click("btn-next");
+    d.click("btn-next");
+    d.click("btn-next");
+    await d.rest();
+    check("全書奇數頁時，最後一組是「最後一頁＋空白頁」", d.shown() === total + ",空白", "看到：" + d.shown());
+    check("翻頁後網址還有 ?preview=1", f.win.location.search.includes("preview=1"), f.win.location.href);
+
+    f = await env.open("check.html", 900, 700);
+    const sum = f.win.document.getElementById("sum").textContent;
+    check("check.html 沒有錯誤", sum.startsWith("沒有錯誤"), sum);
+  }
+
+  async function run(onResult) {
+    // 先備份讀者自己的進度，測完放回去
+    const keys = ["hindi-book:position", "hindi-book:font", "hindi-book:quiz"];
+    const saved = keys.map((k) => localStorage.getItem(k));
+    const groups = DEVICES.map(([name, ...rest]) => [name, (c) => testDevice(name, ...rest, c)]);
+    groups.push(["記住位置、草稿預覽、格式檢查", testMemory]);
+    let failed = 0;
+    let passed = 0;
+    for (const [name, test] of groups) {
+      keys.forEach((k) => localStorage.removeItem(k));
+      const check = (label, ok, detail) => {
+        ok ? passed++ : failed++;
+        onResult(name, label, !!ok, ok ? "" : detail);
+      };
+      try {
+        await test(check);
+      } catch (err) {
+        check("測試中斷", false, String((err && err.stack) || err));
+      }
+    }
+    keys.forEach((k, i) => (saved[i] === null ? localStorage.removeItem(k) : localStorage.setItem(k, saved[i])));
+    return { passed, failed };
+  }
+
+  return { env, run };
+})();
+
+window.addEventListener("load", async () => {
+  if (window.SELFTEST_MANUAL) return;
+  const sum = document.getElementById("sum");
+  const out = document.getElementById("out");
+  const lists = {};
+  if (location.protocol === "file:") {
+    sum.className = "bad";
+    sum.textContent = "請用 VS Code 右下角的 Go Live 打開，不要直接點兩下檔案。";
+    return;
+  }
+  const { passed, failed } = await SelfTest.run((group, label, ok, detail) => {
+    if (!lists[group]) {
+      const h = document.createElement("h2");
+      h.textContent = group;
+      out.append(h, (lists[group] = document.createElement("ul")));
+    }
+    const li = document.createElement("li");
+    li.className = ok ? "pass" : "fail";
+    li.textContent = label + (detail ? "　→ " + detail : "");
+    lists[group].append(li);
+    sum.textContent = "測試中：" + group;
+  });
+  document.getElementById("stage").remove();
+  sum.className = failed ? "bad" : "ok";
+  sum.textContent = failed ? "有 " + failed + " 項沒過（通過 " + passed + " 項）。把紅字貼給 Claude Code。" : "全部通過，共 " + passed + " 項。";
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<!-- 不要加 user-scalable=no：讀者要能用兩指放大 -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>印地語電子書</title>
+<meta name="description" content="每週一課的印地語電子書：課文、詞彙、文法、動詞變化和小測驗。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="印地語電子書">
+<meta property="og:description" content="每週一課的印地語電子書：課文、詞彙、文法、動詞變化和小測驗。">
+<meta name="theme-color" content="#0f4c5c">
+<!-- 讓 iPhone「加入主畫面」後像 App 一樣打開，字級和進度才不受 Safari 七天清除規則影響 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="印地語電子書">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<!-- 只載入天城體字型，中文用每台裝置內建的字型 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header id="bar">
+  <button id="btn-toc" type="button" aria-haspopup="dialog">目錄</button>
+  <p id="now" aria-hidden="true">印地語電子書</p>
+  <button id="btn-smaller" type="button" aria-label="縮小字體">A−</button>
+  <button id="btn-bigger" type="button" aria-label="放大字體">A+</button>
+</header>
+
+<!-- #book 裡面只能放 .page：雙頁模式靠「第奇數個子元素」對齊 -->
+<main id="book" aria-label="電子書頁面"><p class="loading">載入中…</p></main>
+
+<nav id="pager" aria-label="翻頁">
+  <button id="btn-prev" type="button">‹ 上一頁</button>
+  <p id="where" role="status"></p>
+  <button id="btn-next" type="button">下一頁 ›</button>
+</nav>
+
+<dialog id="toc" aria-labelledby="toc-title">
+  <div class="toc-head">
+    <h2 id="toc-title">目錄</h2>
+    <button id="btn-toc-close" type="button">關閉</button>
+  </div>
+  <div id="toc-list"></div>
+</dialog>
+
+<p id="toast" role="status" hidden></p>
+<noscript><p>這本電子書需要開啟 JavaScript 才能閱讀。</p></noscript>
+
+<!-- 順序有關係：ui.js 最先（錯誤收集），app.js 最後（啟動） -->
+<script src="js/ui.js"></script>
+<script src="js/data.js"></script>
+<script src="js/verbs.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/toc.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

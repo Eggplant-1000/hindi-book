@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>課程格式檢查</title>
+<style>
+body{margin:0 auto;max-width:900px;padding:20px 16px 60px;font:16px/1.65 "PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:#14262c;background:#fffdf7}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:28px 0 6px}
+#sum{font-size:20px;font-weight:700;padding:12px 16px;border-radius:10px;border:2px solid;margin:16px 0}
+#sum.ok{color:#1f7a45;background:#e4f4ea}#sum.bad{color:#b3341a;background:#fdeae5}#sum.wait{color:#4a5d63}
+ul{margin:0;padding:0;list-style:none}li{padding:6px 10px;border-bottom:1px solid #d9d2c0;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:#fff;border-radius:6px;padding:0 8px;margin-right:8px}
+.error .tag{background:#b3341a}.warn .tag{background:#8a5a00}
+code{background:#f1ece0;border-radius:4px;padding:0 5px}details{margin-top:4px}summary{cursor:pointer}
+.good{color:#1f7a45}
+</style>
+</head>
+<body>
+<h1>課程格式檢查</h1>
+<p>這一頁只檢查<b>格式</b>，例如空格、id 重複、檔案找不到。它<b>不判斷印地語對不對</b>，內容請老師在草稿預覽上校對。</p>
+<div id="sum" class="wait" role="status">檢查中…</div>
+<div id="out"></div>
+
+<script src="js/ui.js"></script>
+<script src="js/data.js"></script>
+<script>
+(function () {
+  "use strict";
+  const { el, hasDevanagari } = window.HB;
+  const HOLE = /[〔〕]/;
+  const STATUS = ["published", "draft", "test"];
+  const blank = (v) => v === undefined || v === null || String(v).trim() === "";
+
+  // 每一課一份報告：{ title, errors: [文字], warns: [文字], holes: [文字] }
+  const reports = [];
+  function report(title) {
+    const r = { title, errors: [], warns: [], holes: [] };
+    reports.push(r);
+    return r;
+  }
+
+  async function checkLesson(lesson, seen) {
+    const r = report((lesson.id || "（沒有 id）") + "　" + (lesson.title || "（沒有課名）") + "　［" + (lesson.status || "沒有 status") + "］");
+    const err = (where, msg) => r.errors.push(where + "：" + msg);
+    const published = lesson.status === "published";
+
+    /* --- book.json 裡這一課的資料 --- */
+    const inBook = "book.json";
+    for (const key of ["id", "file"]) if (blank(lesson[key])) err(inBook, key + " 是空的");
+    if (!STATUS.includes(lesson.status)) err(inBook, "status 只能是 published、draft 或 test，現在是「" + lesson.status + "」");
+    if (lesson.file && lesson.file !== lesson.file.toLowerCase()) err(inBook, "檔名要全部小寫：" + lesson.file);
+    if (lesson.file && /^\/|\\/.test(lesson.file)) err(inBook, "路徑不要以 / 開頭，也不要用反斜線：" + lesson.file);
+    if (lesson.status === "test") r.warns.push("這是測試課，上線前要刪掉");
+    if (lesson.id) claim(lesson.id, inBook);
+    field(lesson, "title", inBook, "zh");
+
+    if (lesson.error) {
+      err(lesson.error.message, lesson.error.detail);
+      return;
+    }
+    const data = lesson.data;
+    if (data.id !== lesson.id) err("課程檔", "id 是「" + data.id + "」，和 book.json 的「" + lesson.id + "」不一樣");
+    field(data, "title", "課程檔", "zh");
+    if (data.title !== lesson.title) r.warns.push("課名和 book.json 不一樣：課程檔是「" + data.title + "」，網頁上顯示的是 book.json 的「" + lesson.title + "」");
+    if (published && !/^\d{4}-\d{2}-\d{2}$/.test(data.reviewed || "")) err("課程檔", "已經是 published，但 reviewed 沒有校對日期（格式 YYYY-MM-DD）");
+
+    /* --- 共用的檢查 --- */
+    function claim(id, where) {
+      if (seen.has(id)) err(where, "id「" + id + "」重複，已經用在 " + seen.get(id));
+      else seen.set(id, (lesson.id || "?") + " " + where);
+    }
+    function itemId(item, letter, where) {
+      if (blank(item.id)) return err(where, "沒有 id");
+      claim(item.id, where);
+      if (!new RegExp("^" + String(lesson.id).replace(/[^\w]/g, "\\$&") + "-" + letter + "\\d+$").test(item.id)) r.warns.push(where + "：id「" + item.id + "」建議寫成 " + lesson.id + "-" + letter + "1 這種格式");
+    }
+    // kind："hi" 應該是天城體；"roman" 拼音；"zh" 一般文字。optional：可以空白
+    function field(obj, key, where, kind, optional) {
+      const at = where + " 的 " + key;
+      const v = obj[key];
+      if (blank(v)) return optional ? undefined : err(at, "是空的");
+      if (typeof v !== "string") return err(at, "應該是用引號包起來的文字");
+      if (v !== v.normalize("NFC")) err(at, "文字不是 Unicode NFC（看起來一樣，但電腦會當成不同的字）。請 Claude Code 統一成 NFC");
+      if (HOLE.test(v)) return published ? err(at, "正式課裡還有佔位文字：" + v) : r.holes.push(at + "：" + v);
+      if (kind === "hi" && !hasDevanagari(v)) err(at, "應該是天城體，現在是「" + v + "」");
+      if (kind === "roman" && hasDevanagari(v)) err(at, "拼音裡混了天城體：" + v);
+    }
+    function list(obj, key, where, need) {
+      const v = obj[key];
+      if (v === undefined || v === null) return need ? (err(where, "沒有 " + key), []) : [];
+      if (!Array.isArray(v)) return err(where, key + " 應該是 [ ] 陣列"), [];
+      if (need && !v.length) err(where, key + " 是空的");
+      return v.filter((x, i) => (x && typeof x === "object") || (err(where, key + " 第 " + (i + 1) + " 項格式不對"), false));
+    }
+    async function audio(w, where) {
+      if (blank(w.audio)) return;
+      const at = where + " 的 audio";
+      if (w.audio !== w.audio.toLowerCase()) err(at, "檔名要全部小寫：" + w.audio);
+      if (/^\/|\\/.test(w.audio)) return err(at, "路徑不要以 / 開頭，也不要用反斜線：" + w.audio);
+      if (!(await HB.data.fileExists(w.audio))) err(at, "找不到音檔：" + w.audio);
+    }
+
+    /* --- 每一種頁面 --- */
+    const check = {
+      async text(p, at) {
+        field(p, "title", at, "zh");
+        const lines = list(p, "lines", at);
+        const words = list(p, "words", at);
+        if (!lines.length && !words.length) err(at, "lines 和 words 都是空的");
+        lines.forEach((x, i) => {
+          const w = at + " 課文第 " + (i + 1) + " 行";
+          field(x, "speaker", w, "zh", true);
+          field(x, "hi", w, "hi");
+          field(x, "roman", w, "roman");
+          field(x, "zh", w, "zh");
+        });
+        for (const [i, x] of words.entries()) {
+          const w = at + " 詞彙 " + (x.id || "第 " + (i + 1) + " 個");
+          itemId(x, "w", w);
+          field(x, "hi", w, "hi");
+          field(x, "roman", w, "roman");
+          field(x, "pos", w, "zh");
+          field(x, "zh", w, "zh");
+          field(x, "ex_hi", w, "hi", blank(x.ex_zh)); // 例句可以整組不填，但不能只填一半
+          field(x, "ex_zh", w, "zh", blank(x.ex_hi));
+          if (x.pos === "名詞" && !["陽", "陰"].includes(x.gender)) err(w + " 的 gender", "名詞要填「陽」或「陰」，現在是「" + (x.gender || "") + "」");
+          await audio(x, w);
+        }
+      },
+      grammar(p, at) {
+        field(p, "title", at, "zh");
+        list(p, "notes", at, true).forEach((n, i) => {
+          const w = at + " 說明第 " + (i + 1) + " 段";
+          field(n, "zh", w, "zh");
+          list(n, "examples", w).forEach((x, j) => {
+            const e = w + " 例句 " + (j + 1);
+            field(x, "hi", e, "hi");
+            field(x, "roman", e, "roman");
+            field(x, "zh", e, "zh");
+          });
+        });
+      },
+      verbs(p, at) {
+        const w = at + " 動詞表 " + (p.id || "");
+        itemId(p, "v", w);
+        field(p, "verb", w, "hi");
+        field(p, "roman", w, "roman");
+        field(p, "zh", w, "zh");
+        list(p, "tenses", w, true).forEach((t, i) => {
+          const tw = w + " 時態" + (blank(t.name) ? "第 " + (i + 1) + " 個" : "「" + t.name + "」");
+          field(t, "name", tw, "zh");
+          list(t, "rows", tw, true).forEach((x, j) => {
+            const rw = tw + "「" + (x.person || "第 " + (j + 1) + " 列") + "」";
+            field(x, "person", rw, "zh");
+            field(x, "m", rw, "hi");
+            field(x, "m_roman", rw, "roman");
+            field(x, "f", rw, "hi");
+            field(x, "f_roman", rw, "roman");
+          });
+        });
+      },
+      quiz(p, at) {
+        field(p, "title", at, "zh");
+        list(p, "questions", at, true).forEach((q, i) => {
+          const w = at + " 題目 " + (q.id || "第 " + (i + 1) + " 題");
+          itemId(q, "q", w);
+          field(q, "q", w, "zh");
+          field(q, "explain", w, "zh");
+          const options = Array.isArray(q.options) ? q.options : [];
+          if (options.length < 2) err(w + " 的 options", "至少要有兩個選項");
+          options.forEach((o, j) => field({ ["選項 " + (j + 1)]: o }, "選項 " + (j + 1), w, "zh"));
+          if (new Set(options).size !== options.length) err(w + " 的 options", "有兩個選項一模一樣");
+          if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= options.length) err(w + " 的 answer", "超出選項範圍：現在是 " + JSON.stringify(q.answer) + "，應該是 0 到 " + Math.max(0, options.length - 1));
+        });
+      }
+    };
+    for (const [i, p] of data.pages.entries()) {
+      const at = "第 " + (i + 1) + " 頁";
+      if (!p || !check[p.type]) err(at + " 的 type", "只能是 text、grammar、verbs 或 quiz，現在是「" + (p && p.type) + "」");
+      else await check[p.type](p, at);
+    }
+  }
+
+  function show() {
+    const n = (key) => reports.reduce((sum, r) => sum + r[key].length, 0);
+    const errors = n("errors");
+    const warns = n("warns") + reports.filter((r) => r.holes.length).length; // 一課的佔位文字算一個提醒
+    const sum = document.getElementById("sum");
+    sum.className = errors ? "bad" : "ok";
+    sum.textContent = (errors ? "錯誤 " + errors + " 個" : "沒有錯誤") + "，提醒 " + warns + " 個";
+    const item = (cls, tag, ...body) => el("li", { class: cls }, el("span", { class: "tag" }, tag), ...body);
+    document.getElementById("out").replaceChildren(
+      ...reports.map((r) =>
+        el(
+          "section",
+          {},
+          el("h2", {}, r.title),
+          el(
+            "ul",
+            {},
+            r.errors.map((t) => item("error", "錯誤", t)),
+            r.warns.map((t) => item("warn", "提醒", t)),
+            r.holes.length && item("warn", "提醒", "尚未填寫 " + r.holes.length + " 格", el("details", {}, el("summary", {}, "看是哪幾格"), el("ul", {}, r.holes.map((t) => el("li", {}, t))))),
+            !r.errors.length && !r.warns.length && !r.holes.length && el("li", { class: "good" }, "✓ 沒有問題")
+          )
+        )
+      )
+    );
+  }
+
+  async function run() {
+    if (location.protocol === "file:") {
+      report("無法檢查").errors.push("請用 VS Code 右下角的 Go Live 打開，不要直接點兩下檔案。");
+      return show();
+    }
+    try {
+      const book = await HB.data.loadBook({ all: true });
+      const seen = new Map();
+      for (const lesson of book.lessons) {
+        try {
+          await checkLesson(lesson, seen);
+        } catch (err) {
+          report(String(lesson.id)).errors.push("檢查到一半停住了：" + err.message);
+        }
+      }
+      if (!book.lessons.length) report("book.json").warns.push("lessons 裡沒有任何課程");
+    } catch (err) {
+      report("book.json").errors.push(err.message + "。" + (err.detail || ""));
+    }
+    show();
+  }
+  HB.ready = run();
+})();
+</script>
+</body>
+</html>

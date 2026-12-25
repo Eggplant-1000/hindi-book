@@ -1,0 +1,29 @@
+{
+  "title": "印地語電子書",
+  "lessons": [
+    {
+      "id": "L05",
+      "title": "第 5 課：〔課名，老師提供〕",
+      "file": "lessons/lesson-05.json",
+      "status": "draft"
+    },
+    {
+      "id": "T1",
+      "title": "測試課 1：奇數頁",
+      "file": "lessons/lesson-test-1.json",
+      "status": "test"
+    },
+    {
+      "id": "T2",
+      "title": "測試課 2：長段落",
+      "file": "lessons/lesson-test-2.json",
+      "status": "test"
+    },
+    {
+      "id": "T3",
+      "title": "測試課 3：動詞表與測驗",
+      "file": "lessons/lesson-test-3.json",
+      "status": "test"
+    }
+  ]
+}
