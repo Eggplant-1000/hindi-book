@@ -1,0 +1,273 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>我的城市 | Hindi 02</title><style>
+:root{--paper:#fffefa;--ink:#263238;--muted:#687371;--accent:#456b67;--rule:#e0e5df;--bg:#e8ebe6;--soft:#eff4f0;--base:16px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--base)/1.65 -apple-system,BlinkMacSystemFont,"Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif}
+button,select{font:inherit;color:inherit}
+button,select{border:1px solid var(--rule);background:var(--paper);border-radius:7px;padding:7px 12px;cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{max-width:1120px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header strong{font-size:13px;letter-spacing:.08em}
+header .tools{margin-left:auto;display:flex;gap:6px;align-items:center}
+header button{font-size:13px}
+select{max-width:180px;font-size:13px}
+.stage{max-width:1120px;margin:0 auto;padding:0 16px}
+.book{display:grid;grid-template-columns:minmax(0,1fr);gap:1px;max-width:560px;margin:auto;background:var(--rule);box-shadow:0 12px 35px #26323820;border-radius:5px;overflow:hidden}
+.page{display:none;background:var(--paper);padding:30px 32px 24px;min-height:590px;flex-direction:column;position:relative;min-width:0}
+.page.active{display:flex;animation:turn .25s ease-out}
+@keyframes turn{from{opacity:.65;transform:translateX(7px)}
+to{opacity:1;transform:none}
+}
+.page .body{flex:1}
+.running{font-size:10px;color:var(--muted);letter-spacing:.13em;border-bottom:1px solid var(--rule);padding-bottom:9px;margin-bottom:20px;display:flex;justify-content:space-between}
+.folio{border-top:1px solid var(--rule);margin-top:22px;padding-top:9px;font-size:11px;display:flex;justify-content:space-between;color:var(--muted)}
+h1,h2,h3,p{margin:0 0 12px}
+h1{font-size:2.05em;line-height:1.5;font-weight:600}
+h2{font-size:1.45em;line-height:1.4;margin-bottom:19px;font-weight:600}
+h3{font-size:1.04em;font-weight:600;color:var(--accent);margin:18px 0 8px}
+p{line-height:1.65}
+.hi,[lang=hi]{font-family:"Noto Sans Devanagari","Kohinoor Devanagari","Devanagari Sangam MN","Mangal",sans-serif;line-height:1.65}
+.hi{font-size:1.12em}
+.eyebrow{font-size:11px;letter-spacing:.17em;color:var(--accent);font-weight:600}
+.sub{color:var(--muted);font-size:.86em}
+.example{margin:12px 0;padding:10px 13px;border-left:2px solid var(--accent);background:var(--soft)}
+.example p{margin:0}
+.zh{font-size:.88em;color:var(--muted);margin-top:4px!important}
+.formula{font-weight:600;color:var(--accent);margin:10px 0;font-size:1.08em}
+.note{font-size:.84em;color:var(--muted);border-top:1px solid var(--rule);padding-top:10px;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:.9em;table-layout:auto}
+th,td{text-align:left;vertical-align:top;padding:7px 5px;border-bottom:1px solid var(--rule)}
+th{font-size:.79em;letter-spacing:.04em;color:var(--muted);font-weight:500}
+td[lang=hi]{font-size:1.08em}
+td:first-child{font-weight:500}
+.cover{background:linear-gradient(155deg,var(--paper) 70%,var(--soft) 70%);padding-top:38px}
+.cover .hero{margin:55px 0 35px}
+.cover .big{font-size:72px;line-height:1;color:var(--accent);font-weight:300;letter-spacing:-.08em;margin-bottom:25px}
+.cover .edition{font-size:12px;color:var(--muted);letter-spacing:.12em}
+.cover .rule{width:50px;height:3px;background:var(--accent);margin:22px 0}
+.toc{list-style:none;padding:0;margin:0}
+.toc button{width:100%;display:flex;justify-content:space-between;text-align:left;border:0;border-bottom:1px solid var(--rule);border-radius:0;background:none;padding:10px 0}
+.toc button:hover{color:var(--accent)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair>div{border-top:2px solid var(--accent);padding-top:7px}
+.dialogue{display:grid;grid-template-columns:44px 1fr;gap:12px 8px;margin:15px 0}
+.dialogue .who{font-size:11px;color:var(--accent);padding-top:4px;font-weight:600}
+.dialogue p{margin:0}
+.reveal{font-size:12px;padding:5px 10px;margin-top:8px}
+.hidden{display:none}
+.question{margin:14px 0;border-bottom:1px solid var(--rule);padding-bottom:10px}
+.question p{margin-bottom:5px}
+.choices{display:flex;flex-wrap:wrap;gap:6px}
+.choices button{font-size:14px;padding:4px 10px}
+.choices .chosen{border-color:var(--accent);background:var(--soft)}
+.choices .correct{border-color:#39725c;background:#e1efe5;color:#244f3d}
+.choices .wrong{border-color:#ba655e;background:#f7e6e1;color:#833c35}
+.feedback{font-size:.82em;color:var(--muted);min-height:1em;margin-top:5px}
+.navigation{max-width:560px;margin:12px auto 0;display:grid;grid-template-columns:1fr 1.7fr 1fr;align-items:center;gap:10px;padding-bottom:8px}
+.navigation button{font-size:14px}
+.navigation .middle{text-align:center;font-size:12px;color:var(--muted)}
+.progress{height:3px;background:var(--rule);border-radius:3px;margin:5px auto;width:95%;overflow:hidden}
+.progress div{height:100%;background:var(--accent);transition:width .2s}
+.hint{text-align:center;color:var(--muted);font-size:11px;padding:0 12px 12px}
+.large{--base:18px}
+.single .book{max-width:560px}
+.single .navigation{max-width:560px}
+.dark{--paper:#222c2d;--ink:#e6e9e4;--muted:#b1bcb7;--accent:#a5c9be;--rule:#3b4947;--bg:#182120;--soft:#2a3936}
+.dark .choices .correct{color:#b6e4bd;background:#244537}
+.dark .choices .wrong{color:#f6c4ba;background:#542f29}
+.page ul{padding-left:1.2em;margin:10px 0}
+.page li{margin-bottom:8px}
+.tag{color:var(--accent);font-size:.78em;letter-spacing:.09em}
+.goals{padding:0;list-style:none}
+.goals label{display:flex;gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid var(--rule)}
+.goals input{accent-color:var(--accent);margin-top:6px}
+.freetext{width:100%;min-height:75px;border:1px solid var(--rule);border-radius:4px;padding:8px;background:transparent;color:var(--ink);font:inherit;resize:vertical}
+.freetext::placeholder{color:var(--muted)}
+
+@media(min-width:900px){body:not(.single) .book{grid-template-columns:repeat(2,minmax(0,1fr));max-width:1080px}
+body:not(.single) .navigation{max-width:1080px}
+body:not(.single) .page{padding:36px 40px 25px;min-height:650px}
+body:not(.single) .page:nth-child(odd){box-shadow:inset -10px 0 18px -17px #26323870}
+body:not(.single) .page:nth-child(even){box-shadow:inset 10px 0 18px -17px #26323870}
+}
+
+@media(max-width:560px){header{padding:9px 12px;gap:5px}
+header strong{font-size:11px;flex:1}
+header .tools{margin-left:0}
+header button{padding:5px 8px}
+select{max-width:135px}
+#layout{display:none}
+.stage{padding:0 8px}
+.page{padding:20px 18px 16px;min-height:540px}
+.running{margin-bottom:14px}
+h2{margin-bottom:14px}
+td,th{padding:5px 3px}
+.navigation{position:sticky;bottom:0;background:var(--bg);padding:7px 0 max(7px,env(safe-area-inset-bottom));z-index:5;margin-top:4px}
+.hint{padding-bottom:6px}
+.cover .hero{margin-top:40px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}
+}
+@media print{body{background:white;color:#222}
+header,.navigation,.hint,.reveal,.choices button,.scorebutton{display:none!important}
+.stage,.book{display:block!important;max-width:none!important;padding:0;box-shadow:none;background:white}
+.page{display:flex!important;break-after:page;min-height:0;box-shadow:none!important;padding:15mm;background:white!important;color:#222}
+.hidden{display:block}
+.page:last-child{break-after:auto}
+}
+
+
+/* Show complete reading content when the viewer disables scripts. */
+html:not(.interactive) .book{display:block;max-width:760px}
+html:not(.interactive) .page{display:flex!important;min-height:0;margin-bottom:12px;animation:none!important}
+html:not(.interactive) .hidden{display:block!important}
+html:not(.interactive) header,html:not(.interactive) .navigation,html:not(.interactive) .reveal,html:not(.interactive) .scorebutton,html:not(.interactive) #verb,html:not(.interactive) #gender{display:none!important}
+html.interactive .fallback-note{display:none}
+.fallback-note{max-width:760px;margin:12px auto;padding:10px 16px;background:var(--paper);font-size:13px;color:var(--muted)}
+
+
+:root{--paper:#fffdf8;--accent:#526f70;--bg:#eeeee9;--soft:#f5f4ed;--rule:#e5e5dd}
+.cover{background:var(--paper)}
+.cover .hero{margin:24px 0 15px}
+.cover .big{font-size:56px;margin-bottom:12px}
+.art{width:100%;height:auto;display:block;margin:12px 0 18px;max-height:220px}
+.art.small{max-height:115px}
+.culture{border-top:1px solid var(--rule);padding-top:12px}
+.book{touch-action:pan-y}
+.navigation{position:sticky;bottom:0;background:var(--bg);z-index:5;padding:8px 0 max(8px,env(safe-area-inset-bottom))}
+.page{overflow-wrap:anywhere}
+.hi{line-height:1.8}
+.toc-static{font-size:.85em}
+.interactive .toc-static{display:none}
+html:not(.interactive) .choices button{cursor:default}
+html:not(.interactive) .offline-answer{display:block}
+.offline-answer{display:none}
+.dark{--paper:#222c2d;--ink:#e6e9e4;--muted:#b1bcb7;--accent:#a5c9be;--rule:#3b4947;--bg:#182120;--soft:#2a3936}
+@media(max-width:560px){.cover .hero{margin:16px 0}
+.cover .big{font-size:44px}
+.page{min-height:480px}
+.art{max-height:170px}
+.page table{font-size:.82em}
+}
+
+:root{--paper:#fffdf6;--muted:#565f5c;--bg:#f0ede5;--accent:#395f5a}
+.book{touch-action:pan-y pinch-zoom}
+[lang=hi],.hi{font-family:"Noto Sans Devanagari","Nirmala UI","Kohinoor Devanagari",sans-serif;line-height:1.85}
+.page h2{letter-spacing:.05em}
+.page table{width:100%;table-layout:fixed}
+.page td,.page th{overflow-wrap:anywhere}
+button,select{min-height:42px}
+.navigation button{min-height:44px}
+#font[aria-pressed=true]{background:var(--soft)}
+@media(max-width:899px){#layout{display:none}}
+@media(max-width:560px){
+header strong{flex-basis:100%;font-size:13px}
+header .tools{width:100%}#toc{flex:1;min-width:0;max-width:none}
+.page{padding:20px 16px}.page table{font-size:.93em}
+.navigation{padding-inline:4px}.page td,.page th{padding:7px 4px}
+.page .pair>*{min-width:0}.page select{max-width:100%}
+}
+@media(max-width:370px){.navigation button{padding-inline:6px}}
+@media screen{.interactive .page.active{display:flex}}</style></head><body><header><strong>हिंदी की पाठशाला　<span class="sub">印地語教室 · 第 02 課</span></strong><div class="tools"><select id="toc" aria-label="跳至頁面"></select><button id="font" aria-label="切換大字" title="切換大字">Aa</button><button id="layout" aria-label="切換單頁或雙頁">單頁</button><button id="theme" aria-label="切換夜間模式">夜間</button></div></header><main class="stage"><div class="book" id="book">
+<div class="fallback-note">連續閱讀版：若預覽器未啟用 JavaScript，可向下閱讀全部頁面；翻頁功能需使用支援 JavaScript 的瀏覽器。</div><section class="page cover" data-title="封面"><div class="running"><span>हिंदी की पाठशाला</span><span>LESSON 02</span></div><div class="body"><div class="hero"><div class="eyebrow">HINDI READER · INDIAN LITERARY EDITION</div><div class="big">02</div><h1 lang="hi">मेरा शहर</h1><div class="rule"></div><h2>我的城市</h2><p class="sub">城市介紹・氣候・過去回憶・推測</p></div><svg class="art " viewBox="0 0 320 195" role="img" aria-label="淡彩印度風原創線稿"><path d="M24 161Q72 128 108 145Q148 111 185 144Q231 125 296 150V183H24Z" fill="#cad6d9" opacity=".55"/><path d="M42 139V65H87V139 M50 65V57H80V65 M104 143V87H144V143 M162 144V49H216V144 M154 49Q189 10 224 49 M229 144V79H277V144 M243 79Q253 55 263 79" fill="#e8d5c4" fill-opacity=".55" stroke="#b7a99a" stroke-width="1.25"/><path d="M53 84H65V105H53Z M70 84H80V105H70Z M113 100H133V120H113Z M179 144V96Q189 72 199 96V144 M175 59H203V75H175Z M240 95H266V114H240Z" fill="#c5d1d4" fill-opacity=".65" stroke="#a8b7ba" stroke-width="1.1"/><path d="M32 166Q54 158 76 166T120 166T164 166T208 166T252 166T296 166 M52 178Q76 170 100 178T148 178T196 178T244 178" fill="none" stroke="#9eb1b7" stroke-width="1.2"/><circle cx="265" cy="35" r="19" fill="#eadbb2" opacity=".55"/></svg><p class="edition">V2.2　｜　2026.12.10</p><p class="sub">課堂筆記改編 · 淡彩試讀本</p></div><div class="folio"><span>HINDI READER · 02</span><span>01</span></div></section><section class="page " data-title="目錄與學習目標"><div class="running"><span>目次　विषय-सूची</span><span>LESSON 02</span></div><div class="body"><h2>本課導覽</h2><ul class="toc" id="contents"></ul><div class="toc-static">生詞・基本文型・文法（一～三）・動詞活用・會話・閱讀・文化・練習・總複習</div><h3>學習目標</h3><p>城市介紹・氣候・過去回憶・推測。能以完整句子表達，並比較時態及陰陽性。</p><p class="note">依 2026.12.10 原課堂筆記及知識庫校訂編成；會話、文化及部分例句為延伸教材。非學習者私人紀錄。</p></div><div class="folio"><span>HINDI READER · 02</span><span>02</span></div></section><section class="page " data-title="生詞（一）"><div class="running"><span>01　शब्दावली</span><span>LESSON 02</span></div><div class="body"><h2>核心生詞</h2><table><thead><tr><th>印地語</th><th>羅馬拼音</th><th>中文</th></tr></thead><tbody><tr><td lang="hi">मौसम</td><td>mausam</td><td>陽名・氣候</td></tr><tr><td lang="hi">नम</td><td>nam</td><td>形・潮濕</td></tr><tr><td lang="hi">सर्दी</td><td>sardī</td><td>陰名・冬季、寒冷</td></tr><tr><td lang="hi">अक्सर</td><td>aksar</td><td>副・經常</td></tr><tr><td lang="hi">शायद</td><td>śāyad</td><td>副・也許</td></tr><tr><td lang="hi">उबाऊ</td><td>ubāū</td><td>形・無聊（補充）</td></tr><tr><td lang="hi">स्वादिष्ट</td><td>svādiṣṭ</td><td>形・美味</td></tr><tr><td lang="hi">स्थानीय</td><td>sthānīya</td><td>形・當地</td></tr><tr><td lang="hi">चखना</td><td>cakhnā</td><td>動・品嚐</td></tr><tr><td lang="hi">आधुनिक</td><td>ādhunik</td><td>形・現代</td></tr><tr><td lang="hi">इमारत</td><td>imārat</td><td>陰名・建築</td></tr><tr><td lang="hi">जीवंत</td><td>jīvant</td><td>形・有活力</td></tr></tbody></table><p class="note">ā、ī、ū 表示長母音；下點常標記捲舌音，波浪線表示鼻化。</p></div><div class="folio"><span>HINDI READER · 02</span><span>03</span></div></section><section class="page " data-title="生詞（二）"><div class="running"><span>01　शब्दावली</span><span>LESSON 02</span></div><div class="body"><h2>生詞與搭配</h2><table><thead><tr><th>印地語</th><th>羅馬拼音</th><th>中文</th></tr></thead><tbody><tr><td lang="hi">प्रसिद्ध</td><td>prasiddh</td><td>形・著名</td></tr><tr><td lang="hi">लोकप्रिय</td><td>lokpriya</td><td>形・受歡迎</td></tr><tr><td lang="hi">पर्यटक</td><td>paryaṭak</td><td>名・觀光客</td></tr><tr><td lang="hi">कला</td><td>kalā</td><td>陰名・藝術</td></tr><tr><td lang="hi">संस्कृति</td><td>saṃskṛti</td><td>陰名・文化</td></tr><tr><td lang="hi">कस्बा</td><td>kasbā</td><td>陽名・小鎮</td></tr><tr><td lang="hi">ओर</td><td>or</td><td>陰名・方向</td></tr><tr><td lang="hi">आबादी</td><td>ābādī</td><td>陰名・人口</td></tr><tr><td lang="hi">ख़ासियत</td><td>khāsiyat</td><td>陰名・特色</td></tr><tr><td lang="hi">मिलनसार</td><td>milansār</td><td>形・親切善交際</td></tr><tr><td lang="hi">गर्व</td><td>garv</td><td>陽名・自豪</td></tr><tr><td lang="hi">मौक़ा</td><td>mauqā</td><td>陽名・機會</td></tr><tr><td lang="hi">सुनसान</td><td>sunsān</td><td>形・冷清</td></tr><tr><td lang="hi">बगीचा</td><td>bagīcā</td><td>陽名・花園、果園</td></tr></tbody></table><svg class="art small" viewBox="0 0 320 195" role="img" aria-label="淡彩印度風原創線稿"><path d="M47 77H273L254 115H66Z" fill="#e6cabb" opacity=".7"/><path d="M78 77L91 115 M117 77L124 115 M158 77V115 M199 77L192 115 M240 77L225 115" stroke="#b9a99c" stroke-width="1.1"/><path d="M66 115V181 M254 115V181 M57 181H263 M73 148H248V174H73Z" fill="none" stroke="#9d9d91" stroke-width="1.5"/><g fill="#e9dab1" stroke="#b9aa87" stroke-width="1"><circle cx="99" cy="140" r="9"/><circle cx="117" cy="140" r="9"/><circle cx="108" cy="127" r="9"/></g><g fill="#cad5c1" stroke="#9ead95" stroke-width="1"><ellipse cx="153" cy="137" rx="12" ry="8"/><ellipse cx="173" cy="137" rx="12" ry="8"/></g><g fill="#d0dce0" stroke="#9eb0b5"><path d="M204 126H229L224 148H209Z M211 126V120H222V126"/></g><path d="M35 61Q160 83 285 61" fill="none" stroke="#b6a79b"/><path d="M60 66l13 3 -8 12Z M104 74l13 1 -7 12Z M147 77h14l-7 12Z M192 74l13 -1 -5 12Z M237 68l13 -3 -4 12Z" fill="#d9c8a8" opacity=".65"/></svg></div><div class="folio"><span>HINDI READER · 02</span><span>04</span></div></section><section class="page " data-title="基本文型"><div class="running"><span>02　मुख्य वाक्य</span><span>LESSON 02</span></div><div class="body"><h2>基本文型</h2><div class="example"><p class="hi" lang="hi">मैं कॉलेज के दिनों में उस शहर में रहती थी।</p><p class="zh">大學時期，我住在那座城市。</p></div><div class="example"><p class="hi" lang="hi">मैंने कभी नहीं सोचा था कि मैं दस साल बाद वापस आऊँगी।</p><p class="zh">我從未想過十年後會回來。</p></div><div class="example"><p class="hi" lang="hi">अब तक शायद आप समझ गए होंगे।</p><p class="zh">到目前為止，您想必已理解。</p></div><div class="example"><p class="hi" lang="hi">सर्दियों में अक्सर बारिश होती है।</p><p class="zh">冬天經常下雨。</p></div><div class="example"><p class="hi" lang="hi">कीलुंग में हर तरह का स्वादिष्ट खाना मिलता है।</p><p class="zh">基隆有各式各樣的美食。</p></div></div><div class="folio"><span>HINDI READER · 02</span><span>05</span></div></section><section class="page " data-title="過去回憶與推測"><div class="running"><span>03　व्याकरण</span><span>LESSON 02</span></div><div class="body"><h2>過去回憶與推測</h2><h3>सोचा था…आऊँगी</h3><div class="example"><p class="hi" lang="hi">मैंने कभी नहीं सोचा था कि मैं वापस आऊँगी।</p><p class="zh">我當時從未想過自己會回來。</p></div><table><thead><tr><th>形式</th><th>含義</th></tr></thead><tbody><tr><td lang="hi">मैं सोचती हूँ।</td><td>我認為</td></tr><tr><td lang="hi">मैंने सोचा है।</td><td>我已想過</td></tr><tr><td lang="hi">मैंने सोचा था।</td><td>我當時想過</td></tr></tbody></table><h3>समझ गए होंगे</h3><div class="example"><p class="hi" lang="hi">अब तक शायद आप समझ गए होंगे।</p><p class="zh">您想必已經理解。</p></div><p class="note">完成體＋होंगे 可推測已發生的事；不是單純未來式。</p></div><div class="folio"><span>HINDI READER · 02</span><span>06</span></div></section><section class="page " data-title="習慣、變化與必要性"><div class="running"><span>03　व्याकरण</span><span>LESSON 02</span></div><div class="body"><h2>習慣、變化與必要性</h2><h3>जब से…तब से</h3><div class="example"><p class="hi" lang="hi">जब से मैंने कीलुंग में रहना शुरू किया है, तब से मुझे हर दिन जल्दी निकलना पड़ता है।</p><p class="zh">自從開始住基隆，每天必須提早出門。</p></div><div class="example"><p class="hi" lang="hi">सर्दियों में अक्सर बारिश होती है।</p><p class="zh">一般氣候特徵。</p></div><div class="example"><p class="hi" lang="hi">इस साल यहाँ उतनी बारिश नहीं हो रही है।</p><p class="zh">今年目前沒有下那麼多雨。</p></div><p class="note">होती है 表一般習慣；हो रही है 表目前進行的情況。此為課堂描述，不作氣象查證。</p></div><div class="folio"><span>HINDI READER · 02</span><span>07</span></div></section><section class="page " data-title="城市特色與關係句"><div class="running"><span>03　व्याकरण</span><span>LESSON 02</span></div><div class="body"><h2>城市特色與關係句</h2><h3>के लिए प्रसिद्ध／के बीच लोकप्रिय</h3><div class="example"><p class="hi" lang="hi">यह अपनी आधुनिक इमारतों के लिए प्रसिद्ध है।</p><p class="zh">它以現代建築聞名。</p></div><div class="example"><p class="hi" lang="hi">यह कला केंद्र पर्यटकों के बीच लोकप्रिय है।</p><p class="zh">這座藝術中心受到觀光客歡迎。</p></div><div class="example"><p class="hi" lang="hi">मेरा घर शहर के बीच में नहीं है, बल्कि उत्तर की ओर है।</p><p class="zh">我家不在市中心，而在北邊。</p></div><table><thead><tr><th>搭配</th><th>中文</th></tr></thead><tbody><tr><td lang="hi">हर तरह का खाना</td><td>各式食物</td></tr><tr><td lang="hi">हर तरह की मिठाई</td><td>各式甜食</td></tr><tr><td lang="hi">हर तरह के पकवान</td><td>各式料理</td></tr><tr><td lang="hi">सुनते ही</td><td>一聽到就</td></tr><tr><td lang="hi">बिना किसी को परेशान किए</td><td>不打擾任何人</td></tr><tr><td lang="hi">के रूप में जाना जाता है</td><td>被視為…</td></tr><tr><td lang="hi">उल्लू बनाना</td><td>欺騙、愚弄</td></tr></tbody></table></div><div class="folio"><span>HINDI READER · 02</span><span>08</span></div></section><section class="page " data-title="動詞活用"><div class="running"><span>04　क्रिया रूप</span><span>LESSON 02</span></div><div class="body"><h2>動詞時態活用</h2><div class="pair"><div><label for="verb">動詞</label><br><select id="verb"><option value="sochna">सोचना 想</option><option value="jana">जाना 去</option><option value="rahna">रहना 居住</option></select></div><div><label for="gender">人稱</label><br><select id="gender"><option value="0">女性</option><option value="1">男性</option></select></div></div><table><thead><tr><th>時態</th><th>完整例句</th></tr></thead><tbody id="forms"><tr><td>現在習慣式</td><td lang="hi">मैं सोचती हूँ।</td></tr><tr><td>現在進行式</td><td lang="hi">मैं सोच रही हूँ।</td></tr><tr><td>過去簡單式</td><td lang="hi">मैंने सोचा।</td></tr><tr><td>現在完成式</td><td lang="hi">मैंने सोचा है।</td></tr><tr><td>過去習慣式</td><td lang="hi">मैं सोचती थी।</td></tr><tr><td>過去進行式</td><td lang="hi">मैं सोच रही थी।</td></tr><tr><td>過去完成式</td><td lang="hi">मैंने सोचा था।</td></tr><tr><td>未來式</td><td lang="hi">मैं सोचूँगी।</td></tr><tr><td>虛擬式</td><td lang="hi">मैं सोचूँ</td></tr></tbody></table><p class="note">及物完成體：有 ने 時依未標記受詞一致；不及物完成體通常依主詞。虛擬式用於願望、假設等從句。</p></div><div class="folio"><span>HINDI READER · 02</span><span>09</span></div></section><section class="page " data-title="情境會話"><div class="running"><span>05　संवाद</span><span>LESSON 02</span></div><div class="body"><h2>情境會話</h2><p class="sub">AI 延伸教材</p><svg class="art small" viewBox="0 0 320 195" role="img" aria-label="淡彩印度風原創線稿"><path d="M101 175V75Q101 20 160 12Q219 20 219 75V175Z" fill="#e6d6c6" opacity=".45" stroke="#b9a898" stroke-width="1.4"/><path d="M114 162V76Q114 34 160 25Q206 34 206 76V162Z" fill="#d5e0df" opacity=".6"/><path d="M160 27V162 M114 98H206 M95 175H225" fill="none" stroke="#adaca1" stroke-width="1.4"/><path d="M48 160H80L75 183H53Z" fill="#e4c1b3" opacity=".75"/><path d="M64 160Q45 113 68 77 M58 135Q33 128 39 112Q54 113 58 135 M64 115Q88 90 94 105Q83 121 64 115 M64 91Q49 63 64 62Q78 72 64 91" fill="#c9d7c3" fill-opacity=".7" stroke="#9eae99" stroke-width="1.1"/><path d="M248 171H284 M253 166H279V153H253Z M248 152H281V143H248Z" fill="#dfc9b7" stroke="#b9a79a" stroke-width="1"/></svg><div class="dialogue"><div class="who">A</div><p class="hi">आप किस शहर में रहती हैं?</p><div class="who">B</div><p class="hi">मैं कीलुंग में रहती हूँ।</p><div class="who">A</div><p class="hi">वहाँ का मौसम कैसा है?</p><div class="who">B</div><p class="hi">सर्दियों में अक्सर बारिश होती है।</p><div class="who">A</div><p class="hi">वहाँ क्या खाना चाहिए?</p><div class="who">B</div><p class="hi">आपको स्थानीय खाना ज़रूर चखना चाहिए।</p></div><button class="reveal" data-reveal="dialogzh" aria-expanded="false">顯示中文翻譯</button><div class="hidden dialogzh"><p class="zh">A：您住在哪座城市？<br>B：我住基隆。<br>A：那裡的氣候如何？<br>B：冬天常下雨。<br>A：在那裡應該吃什麼？<br>B：您一定要品嚐當地美食。</p></div></div><div class="folio"><span>HINDI READER · 02</span><span>10</span></div></section><section class="page " data-title="短文閱讀"><div class="running"><span>06　पठन</span><span>LESSON 02</span></div><div class="body"><h2>短文閱讀</h2><p class="sub">依課堂內容校訂；人名或個人資料不作對外身分紀錄。</p><p class="hi">वह एक ऐसा शहर है जहाँ बहुत बारिश होती है और जो मुझे थोड़ा उबाऊ लगता है।</p><p class="hi">मैं कॉलेज के दिनों में उस शहर में रहती थी। मैंने कभी नहीं सोचा था कि मैं दस साल बाद इस शहर में वापस आऊँगी।</p><p class="hi">अब तक शायद आप समझ गए होंगे कि यह कौन-सा शहर है। कीलुंग का मौसम अक्सर नम रहता है। सर्दियों में अक्सर बारिश होती है, लेकिन इस साल यहाँ उतनी बारिश नहीं हो रही है।</p><p class="hi">जब से मैंने कीलुंग में रहना शुरू किया है, तब से ऑफिस जाने के लिए मुझे हर दिन घर से जल्दी निकलना पड़ता है।</p><p class="hi">कीलुंग में हर तरह का स्वादिष्ट खाना मिलता है। अगर आप कीलुंग आते हैं, तो आपको रात के बाज़ार में स्थानीय खाना ज़रूर चखना चाहिए।</p><button class="reveal" data-reveal="readzh" aria-expanded="false">顯示中文翻譯</button><div class="hidden readzh"><p class="zh">這是一座常下雨、讓我覺得有點無聊的城市。大學時我住在這裡，沒想到十年後會再回來。或許你已猜到是哪裡。基隆氣候潮濕，冬天常下雨，但今年目前沒下那麼多雨。自從住基隆，我每天要提早出門上班。基隆有各式美食，來基隆一定要品嚐夜市的當地食物。</p></div></div><div class="folio"><span>HINDI READER · 02</span><span>11</span></div></section><section class="page " data-title="印度文化一隅"><div class="running"><span>07　संस्कृति की झलक</span><span>LESSON 02</span></div><div class="body"><h2>印度文化一隅</h2><svg class="art " viewBox="0 0 320 195" role="img" aria-label="淡彩印度風原創線稿"><path d="M47 77H273L254 115H66Z" fill="#e6cabb" opacity=".7"/><path d="M78 77L91 115 M117 77L124 115 M158 77V115 M199 77L192 115 M240 77L225 115" stroke="#b9a99c" stroke-width="1.1"/><path d="M66 115V181 M254 115V181 M57 181H263 M73 148H248V174H73Z" fill="none" stroke="#9d9d91" stroke-width="1.5"/><g fill="#e9dab1" stroke="#b9aa87" stroke-width="1"><circle cx="99" cy="140" r="9"/><circle cx="117" cy="140" r="9"/><circle cx="108" cy="127" r="9"/></g><g fill="#cad5c1" stroke="#9ead95" stroke-width="1"><ellipse cx="153" cy="137" rx="12" ry="8"/><ellipse cx="173" cy="137" rx="12" ry="8"/></g><g fill="#d0dce0" stroke="#9eb0b5"><path d="M204 126H229L224 148H209Z M211 126V120H222V126"/></g><path d="M35 61Q160 83 285 61" fill="none" stroke="#b6a79b"/><path d="M60 66l13 3 -8 12Z M104 74l13 1 -7 12Z M147 77h14l-7 12Z M192 74l13 -1 -5 12Z M237 68l13 -3 -4 12Z" fill="#d9c8a8" opacity=".65"/></svg><h3 lang="hi">बाज़ार की रौनक</h3><p>印度各地的市集有不同的風貌，常見攤位販售香料、布料及食物。逛市集時，可以用簡單的問句詢問價格或推薦。</p><div class="example"><p class="hi" lang="hi">यह कितने का है?</p><p class="zh">這個多少錢？</p></div><table><thead><tr><th>文化單字</th><th>中文</th></tr></thead><tbody><tr><td lang="hi">बाज़ार</td><td>市集</td></tr><tr><td lang="hi">मसाला</td><td>香料</td></tr><tr><td lang="hi">दुकान</td><td>商店</td></tr><tr><td lang="hi">कीमत</td><td>價格</td></tr></tbody></table><p class="note">文化延伸教材，非原課堂逐字記錄。</p></div><div class="folio"><span>HINDI READER · 02</span><span>12</span></div></section><section class="page " data-title="課後測驗"><div class="running"><span>08　अभ्यास</span><span>LESSON 02</span></div><div class="body"><h2>課後測驗</h2><div id="quiz"><div class="question"><p class="hi">1. मैं कॉलेज के दिनों में उस शहर में ___।</p><div class="choices"><button lang="hi" data-q="0" data-a="0">रहती हूँ</button><button lang="hi" data-q="0" data-a="1">रहती थी</button><button lang="hi" data-q="0" data-a="2">रहूँगी</button></div><div class="feedback" id="fb0"></div><p class="offline-answer zh">答案：रहती थी；過去居住狀態。</p></div><div class="question"><p class="hi">2. मैंने कभी नहीं ___ कि मैं वापस आऊँगी।</p><div class="choices"><button lang="hi" data-q="1" data-a="0">सोचा था</button><button lang="hi" data-q="1" data-a="1">सोचती हूँ</button><button lang="hi" data-q="1" data-a="2">सोचा है</button></div><div class="feedback" id="fb1"></div><p class="offline-answer zh">答案：सोचा था；回顧過去想法。</p></div><div class="question"><p class="hi">3. अब तक शायद आप समझ गए ___।</p><div class="choices"><button lang="hi" data-q="2" data-a="0">जाएँगे</button><button lang="hi" data-q="2" data-a="1">थे</button><button lang="hi" data-q="2" data-a="2">होंगे</button></div><div class="feedback" id="fb2"></div><p class="offline-answer zh">答案：होंगे；推測已理解。</p></div><div class="question"><p class="hi">4. इस साल उतनी बारिश नहीं ___।</p><div class="choices"><button lang="hi" data-q="3" data-a="0">हो रही है</button><button lang="hi" data-q="3" data-a="1">होती थी</button><button lang="hi" data-q="3" data-a="2">हुई थी</button></div><div class="feedback" id="fb3"></div><p class="offline-answer zh">答案：हो रही है；目前情況。</p></div><div class="question"><p class="hi">5. हर तरह ___ स्वादिष्ट खाना मिलता है।</p><div class="choices"><button lang="hi" data-q="4" data-a="0">के</button><button lang="hi" data-q="4" data-a="1">का</button><button lang="hi" data-q="4" data-a="2">की</button></div><div class="feedback" id="fb4"></div><p class="offline-answer zh">答案：का；खाना 陽單。</p></div></div><button id="check" class="scorebutton">核對答案</button> <button id="reset" class="scorebutton">重做</button><p id="score" class="note" aria-live="polite"></p></div><div class="folio"><span>HINDI READER · 02</span><span>13</span></div></section><section class="page " data-title="造句與總複習"><div class="running"><span>09　पुनरावृत्ति</span><span>LESSON 02</span></div><div class="body"><h2>造句與總複習</h2><p class="sub">1　自從我住在基隆，就必須早出門。</p><textarea class="freetext" aria-label="第1題" placeholder="請輸入印地語"></textarea><p class="sub">2　如果有機會，請一定來高雄。</p><textarea class="freetext" aria-label="第2題" placeholder="請輸入印地語"></textarea><button class="reveal" data-reveal="modelanswer" aria-expanded="false">顯示參考答案</button><div class="hidden modelanswer"><p class="hi">जब से मैंने कीलुंग में रहना शुरू किया है, तब से मुझे जल्दी निकलना पड़ता है।</p><p class="hi">मौक़ा मिले तो गाओशियोंग ज़रूर आइएगा।</p></div><h3>學習檢核</h3><ul class="goals"><li><label><input type="checkbox">能理解本課核心句型</label></li><li><label><input type="checkbox">能區分過去、現在與未來時態</label></li><li><label><input type="checkbox">能自行寫出兩句完整印地語</label></li></ul><p class="note">離線教材，作答不會自動同步至知識庫。</p></div><div class="folio"><span>HINDI READER · 02</span><span>14</span></div></section></div><nav class="navigation" aria-label="翻頁"><button id="prev">‹ 上一頁</button><div class="middle"><span id="counter" aria-live="polite"></span><div class="progress"><div id="bar"></div></div></div><button id="next">下一頁 ›</button></nav><div class="hint">左右滑動或使用方向鍵翻頁 · 目錄可直接跳頁</div></main>
+<script type="application/json" id="lesson">{"title":"我的城市","tense":["現在習慣式", "現在進行式", "過去簡單式", "現在完成式", "過去習慣式", "過去進行式", "過去完成式", "未來式", "虛擬式"],"forms":{"sochna": ["सोचना 想", [["मैं सोचती हूँ।", "मैं सोचता हूँ।"], ["मैं सोच रही हूँ।", "मैं सोच रहा हूँ।"], ["मैंने सोचा।", "मैंने सोचा।"], ["मैंने सोचा है।", "मैंने सोचा है।"], ["मैं सोचती थी।", "मैं सोचता था।"], ["मैं सोच रही थी।", "मैं सोच रहा था।"], ["मैंने सोचा था।", "मैंने सोचा था।"], ["मैं सोचूँगी।", "मैं सोचूँगा।"], ["मैं सोचूँ", "मैं सोचूँ"]]], "jana": ["जाना 去", [["मैं जाती हूँ।", "मैं जाता हूँ।"], ["मैं जा रही हूँ।", "मैं जा रहा हूँ।"], ["मैं गई।", "मैं गया।"], ["मैं गई हूँ।", "मैं गया हूँ।"], ["मैं जाती थी।", "मैं जाता था।"], ["मैं जा रही थी।", "मैं जा रहा था।"], ["मैं गई थी।", "मैं गया था।"], ["मैं जाऊँगी।", "मैं जाऊँगा।"], ["मैं जाऊँ", "मैं जाऊँ"]]], "rahna": ["रहना 居住", [["मैं रहती हूँ।", "मैं रहता हूँ।"], ["मैं रह रही हूँ।", "मैं रह रहा हूँ।"], ["मैं रही।", "मैं रहा।"], ["मैं रही हूँ।", "मैं रहा हूँ।"], ["मैं रहती थी।", "मैं रहता था।"], ["मैं रह रही थी।", "मैं रह रहा था।"], ["मैं रही थी।", "मैं रहा था।"], ["मैं रहूँगी।", "मैं रहूँगा।"], ["मैं रहूँ", "मैं रहूँ"]]]},"qs":[["मैं कॉलेज के दिनों में उस शहर में ___।", ["रहती हूँ", "रहती थी", "रहूँगी"], 1, "過去居住狀態。"], ["मैंने कभी नहीं ___ कि मैं वापस आऊँगी।", ["सोचा था", "सोचती हूँ", "सोचा है"], 0, "回顧過去想法。"], ["अब तक शायद आप समझ गए ___।", ["जाएँगे", "थे", "होंगे"], 2, "推測已理解。"], ["इस साल उतनी बारिश नहीं ___।", ["हो रही है", "होती थी", "हुई थी"], 0, "目前情況。"], ["हर तरह ___ स्वादिष्ट खाना मिलता है।", ["के", "का", "की"], 1, "खाना 陽單。"]]}</script><script>'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const {forms,tense,qs}=JSON.parse($('#lesson').textContent);
+const pages=$$('.page'),toc=$('#toc'),book=$('#book');
+let selected=0, first=0, size=1;
+function show(n,scroll=true){
+  size=innerWidth>=900&&!document.body.classList.contains('single')?2:1;
+  selected=Math.min(pages.length-1,Math.max(0,n));
+  first=selected-selected%size;
+  pages.forEach((p,i)=>{
+    const visible=i>=first && i<first+size;
+    p.classList.toggle('active',visible);
+    p.setAttribute('aria-hidden',String(!visible));
+  });
+  toc.value=selected;
+  const last=Math.min(first+size,pages.length);
+  $('#counter').textContent=(first+1)+(last>first+1?'–'+last:'')+' / '+pages.length;
+  $('#bar').style.width=100*last/pages.length+'%';
+  $('#prev').disabled=first===0;
+  $('#next').disabled=last===pages.length;
+  if(scroll)window.scrollTo(0,0);
+}
+function move(dir){
+  if(first+dir*size>=0 && first+dir*size<pages.length)show(first+dir*size);
+}
+pages.forEach((page,i)=>{
+  const label=page.dataset.title;
+  toc.add(new Option(String(i+1).padStart(2,'0')+' '+label,i));
+  if(i<2||!$('#contents'))return;
+  const li=document.createElement('li'),b=document.createElement('button');
+  b.textContent=label+'　'+(i+1);
+  b.onclick=()=>show(i);
+  li.append(b);$('#contents').append(li);
+});
+toc.onchange=()=>show(+toc.value);
+$('#prev').onclick=()=>move(-1);
+$('#next').onclick=()=>move(1);
+$('#layout').onclick=e=>{
+  e.currentTarget.textContent=document.body.classList.toggle('single')?'雙頁':'單頁';
+  show(selected);
+};
+$('#theme').onclick=e=>e.currentTarget.textContent=document.body.classList.toggle('dark')?'日間':'夜間';
+$('#font').onclick=e=>e.currentTarget.setAttribute('aria-pressed',document.body.classList.toggle('large'));
+window.addEventListener('resize',()=>show(selected,false));
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.target.closest?.('textarea,input,select,[contenteditable]'))return;
+  if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}
+});
+let start=null;
+const resetTouch=()=>{start=null};
+book.addEventListener('touchstart',e=>{
+  resetTouch();
+  if(e.touches.length!==1||e.target.closest?.('input,textarea,select,[contenteditable]')||window.visualViewport?.scale>1.05)return;
+  const p=e.touches[0];
+  start={id:p.identifier,x:p.clientX,y:p.clientY,top:scrollY};
+},{passive:true});
+book.addEventListener('touchcancel',resetTouch);
+book.addEventListener('touchend',e=>{
+  const a=start;resetTouch();
+  if(!a||e.touches.length||Math.abs(scrollY-a.top)>8||window.visualViewport?.scale>1.05)return;
+  const p=e.changedTouches[0];
+  if(p.identifier!==a.id)return;
+  const x=p.clientX-a.x,y=p.clientY-a.y;
+  if(Math.abs(x)>=Math.min(52,Math.max(32,innerWidth*.1))&&Math.abs(x)>1.35*Math.abs(y)){
+    if(e.cancelable)e.preventDefault();
+    move(x<0?1:-1);
+  }
+},{passive:false});
+$$('[data-reveal]').forEach(b=>b.onclick=()=>{
+  const nodes=$$('.'+b.dataset.reveal),open=nodes[0].classList.contains('hidden');
+  nodes.forEach(n=>n.classList.toggle('hidden',!open));
+  b.setAttribute('aria-expanded',open);
+  b.textContent=(open?'隱藏':'顯示')+(b.dataset.reveal==='modelanswer'?'參考答案':'中文翻譯');
+});
+show(0,false);
+document.documentElement.classList.add('interactive');
+function renderForms(){let v=$('#verb').value,g=+$('#gender').value;
+$('#forms').innerHTML=tense.map((t,i)=>`<tr><td>${t}</td><td lang="hi">${forms[v][1][i][g]}</td></tr>`).join('')}
+if($('#verb') && $('#gender')){
+$('#verb').onchange=renderForms;
+$('#gender').onchange=renderForms;
+renderForms();
+}
+
+let answers={};
+function renderQuiz(){ $('#quiz').innerHTML=qs.map((q,i)=>`<div class="question"><p class="hi">${i+1}. ${q[0]}</p><div class="choices">${q[1].map((a,j)=>`<button lang="hi" data-q="${i}" data-a="${j}" class="${answers[i]===j?'chosen':''}" aria-pressed="${answers[i]===j}">${a}</button>`).join('')}</div><div class="feedback" id="fb${i}"></div></div>`).join('');
+$$('[data-q]').forEach(b=>b.onclick=()=>{answers[+b.dataset.q]=+b.dataset.a;
+renderQuiz();
+$('#score').textContent='';
+$('#check').disabled=Object.keys(answers).length<qs.length});
+$('#check').disabled=Object.keys(answers).length<qs.length}$('#check').onclick=()=>{let score=0;
+qs.forEach((q,i)=>{if(answers[i]===q[2])score++;
+$$(`[data-q="${i}"]`).forEach(b=>{if(+b.dataset.a===q[2])b.classList.add('correct');
+else if(+b.dataset.a===answers[i])b.classList.add('wrong')});
+$('#fb'+i).textContent=q[3]});
+$('#score').textContent=`得分 ${score} / ${qs.length}`};
+$('#reset').onclick=()=>{answers={};
+renderQuiz();
+$('#score').textContent=''};
+renderQuiz();
+</script></body></html>
